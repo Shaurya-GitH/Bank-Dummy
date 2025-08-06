@@ -4,6 +4,7 @@ import {useQuery} from "@tanstack/react-query";
 import axios from "axios";
 import Br from "@/app/components/Br";
 import {Link} from "expo-router";
+import 'react-native-quick-crypto';
 
 export default function Index() {
     const [count,setCount]=useState(0);

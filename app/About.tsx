@@ -2,8 +2,9 @@ import {View,Text} from "react-native";
 import { RSAKeychain } from 'react-native-rsa-native';
 import * as SecureStore from 'expo-secure-store';
 import {SetStateAction, useEffect, useState} from "react";
-import * as jose from 'jose'
 import Br from "@/app/components/Br";
+import 'react-native-quick-crypto';
+import jwkGenerator from "@/app/services/jwkGenerator";
 
 const About = () => {
     const [pkey, setKey] = useState("")
@@ -16,20 +17,13 @@ const About = () => {
                 {requireAuthentication: true})
             const keyFromStore= SecureStore.getItem("public")
             if(keyFromStore!=null){
-                const spki =keyFromStore
-                    .replace('-----BEGIN RSA PUBLIC KEY-----', '')
-                    .replace('-----END RSA PUBLIC KEY-----', '')
-                    .replace(/\s/g, '');
-                jose.importSPKI(spki,'RS256').then((pem)=>{
-                    jose.exportJWK(pem).then((jwk)=>{
-                        setKey(JSON.stringify(jwk))
-                    })
-               }).catch((err)=>{
-                  setKey(err.message)
-                })
+                console.log(keyFromStore)
+               const jwk=jwkGenerator(keyFromStore)
+               setKey(JSON.stringify(jwk))
+                console.log(jwk)
             }
             else{
-                setKey("Not working ")
+                setKey("Not working")
             }
         })
         RSAKeychain.sign("hello", 'poc').then((genSign: SetStateAction<string>)=>setSigned(genSign));
